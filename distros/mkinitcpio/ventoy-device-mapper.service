@@ -1,0 +1,15 @@
+[Unit]
+Description=Ventoy Virtual Disk Device Mapper Setup
+DefaultDependencies=no
+Wants=systemd-udev-trigger.service
+After=systemd-udev-trigger.service systemd-udevd.service
+Before=local-fs-pre.target initrd-root-device.target systemd-fsck-root.service cryptsetup-pre.target lvm2-activation-early.service
+ConditionPathExists=/usr/bin/ventoy-hook
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/ventoy-hook --run
+
+[Install]
+WantedBy=initrd.target

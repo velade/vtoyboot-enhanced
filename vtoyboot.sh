@@ -18,7 +18,7 @@
 # 
 #************************************************************************************
 
-vtoy_version="1.0.36-enhanced"
+vtoy_version="$(cat "$(dirname "$0")/VERSION" 2>/dev/null || echo "dev")"
 
 VTOY_TARGET_DISK=""
 VTOY_SKIP_LEGACY_GRUB=0

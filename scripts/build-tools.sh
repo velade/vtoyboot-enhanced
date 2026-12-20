@@ -48,5 +48,10 @@ echo "==> Building vtoypartx64..."
 )
 cp -f "$WORK_DIR/util-linux-${UTIL_LINUX_VER#v}/partx" "$OUT_DIR/vtoypartx64"
 
-chmod +x "$OUT_DIR/vtoydump64" "$OUT_DIR/vtoytool_64" "$OUT_DIR/vtoypartx64"
+# 4) vtoycheck (x86_64)
+echo "==> Building vtoycheck64..."
+gcc -Os -static -Wall -Wextra "$REPO_ROOT/src/vtoycheck.c" -o "$OUT_DIR/vtoycheck64"
+strip --strip-all "$OUT_DIR/vtoycheck64"
+
+chmod +x "$OUT_DIR/vtoydump64" "$OUT_DIR/vtoytool_64" "$OUT_DIR/vtoypartx64" "$OUT_DIR/vtoycheck64"
 echo "==> Tools ready in $OUT_DIR"

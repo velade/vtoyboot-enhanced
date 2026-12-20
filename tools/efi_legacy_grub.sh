@@ -261,10 +261,10 @@ install_legacy_bios_grub() {
     $GRUB_CMD -c "./embed.cfg" --prefix "$PREFIX" --output "./core.img"  --format 'i386-pc' --compression 'auto'  $all_modules
 
     echo "Write loader to $DISK ..."
-    dd if=$GRUB_DIR/i386-pc/boot.img of=$DISK bs=1 count=440 status=none && sync    
-    dd if=./tools/bootbin of=/dev/sda bs=1 count=1 seek=92 status=none && sync
-    dd if=./core.img of=/dev/sda bs=512 seek=34 status=none && sync
-    dd if=./tools/bootbin of=/dev/sda bs=1 count=1 skip=1 seek=17908 status=none && sync
+    dd if="$GRUB_DIR/i386-pc/boot.img" of="$DISK" bs=1 count=440 status=none && sync
+    dd if=./tools/bootbin of="$DISK" bs=1 count=1 seek=92 status=none && sync
+    dd if=./core.img of="$DISK" bs=512 seek=34 status=none && sync
+    dd if=./tools/bootbin of="$DISK" bs=1 count=1 skip=1 seek=17908 status=none && sync
     
     if ! [ -d $MOD_PATH/i386-pc ]; then
         cp -a $GRUB_DIR/i386-pc $MOD_PATH/

@@ -60,7 +60,7 @@ if echo "$*" | grep -q __vtoyloop__; then
     :
 else
     if readlink /proc/$$/exe | grep -q dash; then
-        exec /bin/bash $0 $* __vtoyloop__
+        exec /bin/bash "$0" "$@" __vtoyloop__
     fi
 fi
 
@@ -171,7 +171,7 @@ else
     vtoytool=./tools/vtoytool_32
 fi
 
-chmod +x $vtdumpcmd $partxcmd $vtcheckcmd
+chmod +x "$vtdumpcmd" "$partxcmd" "$vtcheckcmd" "$vtoytool"
 
 for vsh in $(ls ./distros/$initrdtool/*.sh); do
     chmod +x $vsh

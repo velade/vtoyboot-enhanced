@@ -13,11 +13,11 @@ Versioning is tracked independently via the repository `VERSION` file.
 - **`systemd`-based `mkinitcpio` hook support**: Automatically detects `systemd` initramfs via `add_systemd_unit` in `ventoy-install.sh`, installs `/usr/bin/ventoy-hook` and `ventoy-device-mapper.service` (ordered before `local-fs-pre.target` and `initrd-root-device.target`), and handles `sd-encrypt` in `/etc/mkinitcpio.conf`, while remaining compatible with traditional `udev`/BusyBox `mkinitcpio` hooks.
 
 ## Build & Release
-Prebuilt upstream binaries are not stored in this repository. Instead, the build pipeline fetches and compiles required native tools (`vtoydump`, `vtoytool` from Ventoy, and `partx` from `util-linux`) and packages them together with the maintained scripts into a `.tar.zst` release archive.
+Prebuilt upstream binaries are not stored in this repository. Instead, the build pipeline fetches and compiles required native tools (`vtoydump`, `vtoytool` from Ventoy, and `partx` from `util-linux`) and packages them together with the maintained scripts into a `.tar.gz` release archive.
 
 ### Dependencies (Arch Linux)
 ```bash
-sudo pacman -S --needed base-devel git curl zstd util-linux-libs
+sudo pacman -S --needed base-devel git curl gzip util-linux-libs
 ```
 
 ### Build and Package
@@ -25,8 +25,8 @@ sudo pacman -S --needed base-devel git curl zstd util-linux-libs
 ./scripts/pack-release.sh
 ```
 By default, the release version is read from `VERSION` (or override via `./scripts/pack-release.sh <version>`). Output archives and checksums are written to `dist/`:
-- `dist/vtoyboot-enhanced-<version>.tar.zst`
-- `dist/vtoyboot-enhanced-<version>.tar.zst.sha256`
+- `dist/vtoyboot-enhanced-<version>.tar.gz`
+- `dist/vtoyboot-enhanced-<version>.tar.gz.sha256`
 
 To rebuild only the native tools into `dist/tools/`:
 ```bash

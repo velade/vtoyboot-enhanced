@@ -101,6 +101,12 @@ vtoy_device_mapper_proc() {
             multipath -F > /dev/null 2>&1
             ventoy_dm_create_ventoy
         fi
+
+        if [ $loop -gt 60 ]; then
+            echo "Timed out waiting for ventoy device." > /dev/console
+            rm -f /ventoy_table /ventoy_raw_table
+            return 1
+        fi
     done
 
     for ID in $(vtoypartx $DEVDM -oNR | grep -v NR); do

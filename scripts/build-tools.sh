@@ -43,8 +43,9 @@ echo "==> Building vtoypartx64..."
 (
     cd "$WORK_DIR/util-linux-${UTIL_LINUX_VER#v}"
     [[ -f ./configure ]] || ./autogen.sh
-    [[ -f ./Makefile ]] || ./configure --disable-all-programs --enable-partx --enable-libblkid --enable-libsmartcols
-    make -j"$(nproc)" partx
+    [[ -f ./Makefile ]] || ./configure --disable-all-programs --enable-partx --disable-shared --enable-static --enable-libblkid --enable-libsmartcols
+    make -j"$(nproc)" partx LDFLAGS="-all-static"
+    strip --strip-all partx
 )
 cp -f "$WORK_DIR/util-linux-${UTIL_LINUX_VER#v}/partx" "$OUT_DIR/vtoypartx64"
 
@@ -54,4 +55,15 @@ gcc -Os -static -Wall -Wextra "$REPO_ROOT/src/vtoycheck.c" -o "$OUT_DIR/vtoychec
 strip --strip-all "$OUT_DIR/vtoycheck64"
 
 chmod +x "$OUT_DIR/vtoydump64" "$OUT_DIR/vtoytool_64" "$OUT_DIR/vtoypartx64" "$OUT_DIR/vtoycheck64"
+
+# 強制檢查所有工具必須是真正的靜態 ELF，禁止殼腳本或動態連結混入
+for bin in vtoydump64 vtoytool_64 vtoypartx64 vtoycheck64; do
+    info="$(file -b "$OUT_DIR/$bin")"
+    echo "    $bin: $info"
+    if [[ "$info" != *"ELF"* || "$info" != *"statically linked"* ]]; then
+        echo "ERROR: $bin is not a statically linked ELF binary!" >&2
+        exit 1
+    fi
+done
+
 echo "==> Tools ready in $OUT_DIR"

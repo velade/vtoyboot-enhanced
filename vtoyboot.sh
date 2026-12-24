@@ -22,6 +22,7 @@ vtoy_version="$(cat "$(dirname "$0")/VERSION" 2>/dev/null || echo "dev")"
 
 VTOY_TARGET_DISK=""
 VTOY_SKIP_LEGACY_GRUB=0
+VTOY_FORCE_GRUB_MENU=0
 VTOY_YES=0
 PASS_ARGS=""
 
@@ -34,15 +35,19 @@ while [ $# -gt 0 ]; do
         --no-legacy-grub)
             VTOY_SKIP_LEGACY_GRUB=1
             ;;
+        --force-grub-menu)
+            VTOY_FORCE_GRUB_MENU=1
+            ;;
         -y|--yes)
             VTOY_YES=1
             ;;
         -h|--help)
             echo "Usage: ./vtoyboot.sh [OPTIONS]"
-            echo "  -d, --disk <dev>     Specify target disk (e.g. /dev/loop1, /dev/vda) for chroot/multi-disk installs"
-            echo "      --no-legacy-grub Skip Legacy BIOS GRUB MBR installation (UEFI only)"
-            echo "  -y, --yes            Non-interactive mode"
-            echo "  -s                   Recover shim EFI (passed to distro hook)"
+            echo "  -d, --disk <dev>       Specify target disk (e.g. /dev/loop1, /dev/vda) for chroot/multi-disk installs"
+            echo "      --no-legacy-grub   Skip Legacy BIOS GRUB MBR installation (UEFI only)"
+            echo "      --force-grub-menu  Force GRUB timeout=30 and visible menu (legacy behavior)"
+            echo "  -y, --yes              Non-interactive mode"
+            echo "  -s                     Recover shim EFI (passed to distro hook)"
             exit 0
             ;;
         __vtoyloop__)
@@ -54,7 +59,7 @@ while [ $# -gt 0 ]; do
     shift
 done
 
-export VTOY_TARGET_DISK VTOY_SKIP_LEGACY_GRUB VTOY_YES
+export VTOY_TARGET_DISK VTOY_SKIP_LEGACY_GRUB VTOY_FORCE_GRUB_MENU VTOY_YES
 
 if echo "$*" | grep -q __vtoyloop__; then
     :

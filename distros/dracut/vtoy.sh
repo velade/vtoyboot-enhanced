@@ -53,6 +53,7 @@ if [ -e $vtmodpath/../../dracut-functions ]; then
 fi
 
 
+extdrivers=""
 for md in $(cat ./tools/vtoydrivers); do
     if [ -n "$md" ]; then
         if modinfo -n $md 2>/dev/null | grep -q '\.ko'; then
@@ -74,9 +75,9 @@ dracut -f --no-hostonly
 
 kv=$(uname -r)
 for k in $(ls /lib/modules); do
-    if [ "$k" != "$kv" ]; then
+    if [ -d "/lib/modules/$k" ] && [ "$k" != "$kv" ]; then
         echo "updating initramfs for $k please wait ..."
-        dracut -f --no-hostonly --kver $k
+        dracut -f --no-hostonly --kver "$k"
     fi
 done
 

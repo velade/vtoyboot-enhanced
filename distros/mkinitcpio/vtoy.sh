@@ -45,8 +45,11 @@ echo "updating the initramfs, please wait ..."
 if ! grep -q '^HOOKS=.*ventoy' /etc/mkinitcpio.conf; then
     if grep -q '^HOOKS=.*lvm' /etc/mkinitcpio.conf; then
         exthook='ventoy'
-    else
+    elif [ -f /usr/lib/initcpio/install/lvm2 ] && { [ -f /usr/lib/initcpio/udev/69-dm-lvm.rules ] || [ -f /usr/lib/udev/rules.d/69-dm-lvm.rules ]; }; then
         exthook='lvm2 ventoy'
+    else
+        # Avoid mkinitcpio failing with missing 69-dm-lvm.rules (#99); ventoy-install.sh bundles dmsetup directly.
+        exthook='ventoy'
     fi
 
     if grep -q '^HOOKS=.*sd-encrypt' /etc/mkinitcpio.conf; then

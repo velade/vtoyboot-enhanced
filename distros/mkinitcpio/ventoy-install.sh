@@ -28,6 +28,7 @@ build() {
     add_binary "basename"
     add_binary "awk"
     add_binary "grep"
+    add_binary "dmsetup"
     add_binary "vtoydump"
     add_binary "vtoypartx"
     add_binary "vtoytool"

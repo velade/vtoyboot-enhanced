@@ -14,7 +14,7 @@ depends() {
 
 
 install() {
-    inst_multiple sed grep awk dd sort head find basename xzcat zcat vtoydump vtoypartx vtoytool
-    inst_hook initqueue/settled 99 "$moddir/ventoy-settled.sh"
+    inst_multiple sed grep awk dd sort head find basename xzcat zcat dmsetup sleep cat mount vtoydump vtoypartx vtoytool
+    inst_hook initqueue/settled 10 "$moddir/ventoy-settled.sh"
     dracut_need_initqueue
 }

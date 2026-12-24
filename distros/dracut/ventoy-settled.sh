@@ -64,15 +64,20 @@ ventoy_dm_create_ventoy() {
 #check for efivarfs
 ventoy_check_efivars
 
+if ! vtoydump -c > /dev/null 2>&1; then
+    info 'not in ventoy environment'
+    return 0
+fi
+
 if ! vtoydump > /dev/null 2>&1; then
     info 'vtoydump failed'
-    return
+    return 0
 fi
 
 #already done
-if dmsetup ls | grep -q ventoy; then
+if dmsetup ls 2>/dev/null | grep -q ventoy; then
     info 'ventoy already exist'
-    return
+    return 0
 fi
 
 
@@ -91,27 +96,32 @@ fi
 DEVDM=/dev/mapper/ventoy
 
 loop=0
-while ! [ -e $DEVDM ]; do
+while ! [ -e "$DEVDM" ]; do
     sleep 0.5
-    let loop+=1
-    if [ $loop -gt 10 ]; then
+    loop=$((loop + 1))
+    if [ "$loop" -gt 10 ]; then
         echo "Waiting for ventoy device ..." > /dev/console
     fi
 
-    if [ $loop -gt 10 -a $loop -lt 15 ]; then
+    if [ "$loop" -gt 10 ] && [ "$loop" -lt 15 ]; then
         multipath -F > /dev/null 2>&1
         ventoy_dm_create_ventoy
     fi
+
+    if [ "$loop" -gt 60 ]; then
+        echo "Timed out waiting for ventoy device." > /dev/console
+        rm -f /ventoy_table /ventoy_raw_table
+        return 1
+    fi
 done
 
-for ID in $(vtoypartx $DEVDM -oNR | grep -v NR); do
-    PART_START=$(vtoypartx  $DEVDM -n$ID -oSTART,SECTORS | grep -v START | awk '{print $1}')
-    PART_SECTOR=$(vtoypartx $DEVDM -n$ID -oSTART,SECTORS | grep -v START | awk '{print $2}')
-    
-    echo "0 $PART_SECTOR linear $DEVDM $PART_START" > /ventoy_part_table    
-    dmsetup create ventoy$ID /ventoy_part_table
+for ID in $(vtoypartx "$DEVDM" -oNR | grep -v NR); do
+    PART_START=$(vtoypartx "$DEVDM" -n"$ID" -oSTART,SECTORS | grep -v START | awk '{print $1}')
+    PART_SECTOR=$(vtoypartx "$DEVDM" -n"$ID" -oSTART,SECTORS | grep -v START | awk '{print $2}')
+
+    echo "0 $PART_SECTOR linear $DEVDM $PART_START" > /ventoy_part_table
+    dmsetup create "ventoy$ID" /ventoy_part_table
 done
 
-rm -f /ventoy_table
-rm -f /ventoy_part_table
+rm -f /ventoy_table /ventoy_raw_table /ventoy_part_table
 

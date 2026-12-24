@@ -66,6 +66,13 @@ find_grub_config_path() {
 }
 
 update_grub_config() {
+    # Keep user's GRUB timeout/style by default to avoid nested boot menus under Ventoy (#101/#74).
+    # Pass --force-grub-menu to restore upstream's forced 30s visible menu behavior.
+    if [ "${VTOY_FORCE_GRUB_MENU:-0}" != "1" ]; then
+        echo "Keeping existing GRUB timeout/style (pass --force-grub-menu to override)."
+        return
+    fi
+
     if update-grub -V > /dev/null 2>&1; then
         GRUB_UPDATE=update-grub
     elif update-grub2 -V > /dev/null 2>&1; then
